@@ -22,6 +22,12 @@ which can stall polling. HTTP **200** triggers a wake, even with an empty body.
 Other statuses and request failures count as unavailable. Responses are closed
 after each check.
 
+The onboard LED flashes once before each URL check. It flashes three more
+times after a short pause immediately before each Wake-on-LAN send attempt,
+not on subsequent checks of an already-woken machine. These three flashes
+indicate an attempt, not confirmed delivery; failed sends are retried with
+the same signal next cycle. LED flashes add a small delay to polling.
+
 For each newly available machine, it broadcasts `WOL_REPEATS` standard magic
 packets to UDP port 9 on the local Wi-Fi network. It will not wake that machine
 again until a polling cycle finds it unavailable and a later cycle finds it

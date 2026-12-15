@@ -1,8 +1,23 @@
 import binascii
+from machine import Pin
 import network
 import requests
 import socket
 import time
+
+
+led = Pin("LED", Pin.OUT, value=0)
+
+
+def flash_led(count):
+    try:
+        for _ in range(count):
+            led.on()
+            time.sleep(0.15)
+            led.off()
+            time.sleep(0.15)
+    finally:
+        led.off()
 
 
 def connect_wifi(wlan, ssid, password):
@@ -20,6 +35,7 @@ def connect_wifi(wlan, ssid, password):
 
 
 def url_available(url):
+    flash_led(1)
     response = None
     try:
         response = requests.get(url, timeout=10)
@@ -60,6 +76,8 @@ def check_targets(targets, sent, repeats):
 
     sent.intersection_update(available)
     for address in available - sent:
+        time.sleep(0.4)
+        flash_led(3)
         try:
             send_wake_packet(address, repeats)
         except OSError as error:
