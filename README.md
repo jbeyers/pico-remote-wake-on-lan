@@ -16,7 +16,9 @@ Lets a Pi Pico send wake-on-lan packets to a lan machine based on finding a URL 
 
 The Pico waits `CHECK_INTERVAL` seconds before each polling cycle, including
 the first. It connects/reconnects to Wi-Fi and checks each URL with a 10-second
-network timeout. Exactly HTTP **200** triggers a wake, even with an empty body.
+socket timeout. Configure final destination URLs: the MicroPython `requests`
+package follows redirects and may drop the timeout on redirected requests,
+which can stall polling. HTTP **200** triggers a wake, even with an empty body.
 Other statuses and request failures count as unavailable. Responses are closed
 after each check.
 
@@ -35,3 +37,5 @@ Enable Wake-on-LAN in each target's firmware/OS and leave its network adapter
 powered. The Pico and target must share a LAN that permits UDP broadcasts
 (guest Wi-Fi/client isolation may block them). Use trusted trigger URLs; anyone
 able to make a configured URL return 200 can cause its target to wake.
+MicroPython's `requests` package disables TLS certificate verification by
+default, so HTTPS alone does not protect triggers against network attackers.
